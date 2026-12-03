@@ -59,8 +59,8 @@ const inputClass =
 const labelClass = "block text-xs font-medium text-zinc-600";
 const sectionTitle = "text-2xs font-semibold uppercase tracking-wider text-zinc-400 mb-3";
 
-function formFromProject(project) {
-  if (!project) return { ...EMPTY_FORM };
+function formFromProject(project, suggestedProjectId) {
+  if (!project) return { ...EMPTY_FORM, projectId: suggestedProjectId ?? "" };
   return {
     ...EMPTY_FORM,
     ...project,
@@ -75,6 +75,7 @@ function formFromProject(project) {
 export function ProjectDrawer({
   open,
   project,
+  suggestedProjectId,
   archiveDrives,
   projectTypes,
   clients,
@@ -96,7 +97,7 @@ export function ProjectDrawer({
   if (syncedFor.open !== open || syncedFor.project !== project) {
     setSyncedFor({ open, project });
     if (open) {
-      setForm(formFromProject(project));
+      setForm(formFromProject(project, suggestedProjectId));
       setConfirmDelete(false);
       setLoggedTime(null);
       setError(null);
