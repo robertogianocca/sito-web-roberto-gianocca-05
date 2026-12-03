@@ -28,10 +28,11 @@ function CheckIcon() {
  * Multi-select field: chosen values as removable pills, followed by a text
  * field that filters the list (a combobox, see useListbox).
  *
- * - ↑/↓ move through the list, Enter toggles the highlighted value; the list
- *   stays open to pick several.
- * - With `creatable`, a typed name that is not in the list appears first as
- *   "Add “name”" (Enter or click adds it).
+ * - ↑/↓ move through the list, Enter toggles the highlighted value and clears
+ *   the typed text; the list stays open to pick several.
+ * - With `creatable`, a typed name that is not in the list appears after the
+ *   matches as "Add “name”" (Enter adds it when nothing matches, or click it).
+ * - With nothing typed and nothing highlighted, Enter closes the list.
  * - Backspace in the empty field removes the last value.
  * - Escape closes the list (a second Escape reaches the drawer).
  *
@@ -63,13 +64,16 @@ export function MultiCombobox({
     const q = trimmed.toLowerCase();
     const matches = (q ? all.filter((n) => n.toLowerCase().includes(q)) : all).map((name) => ({ name }));
     const canAdd = creatable && q && !all.some((n) => n.toLowerCase() === q);
-    return canAdd ? [{ add: trimmed }, ...matches] : matches;
+    // Matches come first, so Enter picks the first match rather than adding
+    // the typed text as a new value.
+    return canAdd ? [...matches, { add: trimmed }] : matches;
   }, [all, trimmed, creatable]);
 
   function pick(item) {
+    // Picking clears the typed text, so it never lingers next to the value.
+    setQuery("");
     if (item.add) {
       if (!selected.includes(item.add)) onChange([...selected, item.add]);
-      setQuery("");
       return;
     }
     onChange(
@@ -84,7 +88,14 @@ export function MultiCombobox({
     setQuery("");
   }
 
-  const listbox = useListbox({ items, resetKey: query, onPick: pick });
+  // With nothing typed nothing is highlighted (↓ starts browsing), so Enter
+  // right after a pick cannot toggle a value by accident.
+  const listbox = useListbox({
+    items,
+    resetKey: query,
+    initialIndex: trimmed ? 0 : -1,
+    onPick: pick,
+  });
   useOutsideClick(rootRef, close, listbox.open);
 
   function onKeyDown(e) {
@@ -93,6 +104,12 @@ export function MultiCombobox({
       return;
     }
     if (e.key === "Escape" && listbox.open) setQuery("");
+    if (e.key === "Enter" && listbox.open && listbox.active < 0) {
+      // Nothing highlighted: Enter confirms the choice and closes the list.
+      e.preventDefault();
+      close();
+      return;
+    }
     listbox.inputProps.onKeyDown(e);
   }
 

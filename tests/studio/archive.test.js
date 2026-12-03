@@ -14,7 +14,7 @@ import {
   saveSettings,
   writeSettings,
 } from "@/lib/archive";
-import { formatProjectId } from "@/lib/archiveFormat";
+import { formatProjectId, nextProjectId } from "@/lib/archiveFormat";
 import { formatBytes, parseSize } from "@/lib/archiveSize";
 import { normalizeBackupType } from "@/lib/archiveBackup";
 
@@ -238,6 +238,14 @@ describe("formatting helpers", () => {
     expect(formatProjectId(" 1234 ")).toBe("1234");
     expect(formatProjectId("A-12")).toBe("A-12");
     expect(formatProjectId(null)).toBe("");
+  });
+
+  it("suggests the number after the highest numeric project id", () => {
+    expect(nextProjectId([])).toBe("001");
+    expect(
+      nextProjectId([{ projectId: "009" }, { projectId: "120" }, { projectId: "A-500" }, { projectId: "" }])
+    ).toBe("121");
+    expect(nextProjectId([{ projectId: "999" }])).toBe("1000");
   });
 
   it("parses free-text sizes", () => {

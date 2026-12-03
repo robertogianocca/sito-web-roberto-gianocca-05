@@ -6,6 +6,7 @@ import { ArchiveTable } from "./ArchiveTable";
 import { ProjectDrawer } from "./ProjectDrawer";
 import { SettingsDrawer } from "./SettingsDrawer";
 import { formatProjectId } from "./archiveStatus";
+import { nextProjectId } from "@/lib/archiveFormat";
 import {
   EMPTY_FILTERS,
   availableYears,
@@ -188,6 +189,7 @@ export function ArchiveShell() {
       <ProjectDrawer
         open={drawerOpen}
         project={editingProject}
+        suggestedProjectId={nextProjectId(projects)}
         archiveDrives={settings.archiveDrives}
         projectTypes={settings.projectTypes}
         clients={clients}
